@@ -49,8 +49,8 @@ func (out *BGPOut) MarshalText(_ BGPIn, now time.Time) (string, error) {
 
 		data := [][]string{}
 
-		for _, vrf := range slices.Sorted(maps.Keys(out.Neighbors[swName])) {
-			for _, name := range slices.Sorted(maps.Keys(out.Neighbors[swName][vrf])) {
+		for vrf := range out.Neighbors[swName] {
+			for name := range out.Neighbors[swName][vrf] {
 				n := out.Neighbors[swName][vrf][name]
 				t := string(n.Type)
 				if !n.Expected {
@@ -80,6 +80,17 @@ func (out *BGPOut) MarshalText(_ BGPIn, now time.Time) (string, error) {
 				})
 			}
 		}
+
+		slices.SortFunc(data, func(a, b []string) int {
+			if result := comparePortNames(a[1], b[1]); result != 0 {
+				return result
+			}
+			if result := strings.Compare(a[2], b[2]); result != 0 {
+				return result
+			}
+
+			return strings.Compare(a[3], b[3])
+		})
 
 		str.WriteString(RenderTable(
 			[]string{"Type", "Port", "VRF", "Neighbor", "RemoteName", "Connection", "State", "LastEstablished"},

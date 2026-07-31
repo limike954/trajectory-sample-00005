@@ -87,7 +87,7 @@ func MAC(ctx context.Context, kube kclient.Reader, in MACIn) (*MACOut, error) {
 		}
 	}
 
-	slices.Sort(out.Ports)
+	slices.SortFunc(out.Ports, compareMACPorts)
 
 	dhcpSubnets := &dhcpapi.DHCPSubnetList{}
 	if err := kube.List(ctx, dhcpSubnets); err != nil {
@@ -113,4 +113,14 @@ func MAC(ctx context.Context, kube kclient.Reader, in MACIn) (*MACOut, error) {
 	})
 
 	return out, nil
+}
+
+func compareMACPorts(a, b string) int {
+	aAgent, aInterface, _ := strings.Cut(a, "/")
+	bAgent, bInterface, _ := strings.Cut(b, "/")
+	if result := comparePortNames(aAgent, bAgent); result != 0 {
+		return result
+	}
+
+	return comparePortNames(aInterface, bInterface)
 }
