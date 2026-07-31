@@ -99,6 +99,20 @@ func Run[TIn In, TOut Out[TIn]](ctx context.Context, f Func[TIn, TOut], args Arg
 	return Render(time.Now(), args.Output, w, in, out)
 }
 
+func comparePortNames(a, b string) int {
+	if a == b {
+		return 0
+	}
+	if a == "" {
+		return 1
+	}
+	if b == "" {
+		return -1
+	}
+
+	return wiringapi.ComparePortNames(a, b)
+}
+
 func Render[TIn In, TOut Out[TIn]](now time.Time, output OutputType, w io.Writer, in TIn, out TOut) error {
 	var data []byte
 	var err error
